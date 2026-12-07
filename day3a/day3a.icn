@@ -1,0 +1,13 @@
+procedure main()
+	f := open("input.txt")
+	lines := []
+	every put(lines, !f)
+	count := 0
+	every
+		(y := 1 to *lines) & (line := lines[y]) & (x := find("#", line)) &
+		(dx := find("#", line[x+1:*line+1])) &
+		(y+dx <= *lines) & (lines[y+dx][x] == "#") & (lines[y+dx][x+dx] == "#")
+	do
+		count +:= 1
+	write(count)
+end
