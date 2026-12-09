@@ -1,0 +1,82 @@
+%!PS
+/inputfile (input.txt) (r) file def
+/input
+[
+	{inputfile 1024 string readline not {exit} if} loop
+	pop
+] def
+/maxy input length 1 sub def
+/maxx input 0 get length 1 sub def
+/drawtrees maxx 20 lt def
+gsave
+20 400 translate
+400 maxx div 400 maxy div scale
+maxx 400 div setlinewidth
+/count 0 def
+/inrange {		% ( x y -- bool )
+	dup 0 ge exch maxy le and
+	exch
+	dup 0 ge exch maxx le and
+	and
+} def
+/testsquare {
+	% find the other corners of the potential square
+	/x2 x1 dx add def          /y2 y1 dy add def
+	/x3 x1 dx add dy sub def   /y3 y1 dy add dx add def
+	/x4 x1 dy sub def          /y4 y1 dx add def
+	% is it within the grid?
+	x3 y3 inrange x4 y4 inrange and {
+		% do all four corners have trees?
+		input y2 get x2 get 35 eq
+		input y3 get x3 get 35 eq
+		input y4 get x4 get 35 eq
+		and and {
+			% draw the square
+			drawtrees {
+				newpath
+					x1 y1 moveto
+					x2 y2 lineto
+					x3 y3 lineto
+					x4 y4 lineto
+					closepath
+				stroke
+			} if
+			% and count it
+			/count count 1 add def
+		} if
+	} if
+} def
+% for each top-left point
+0 1 maxy {
+	/y1 exch def
+	0 1 maxx {
+		/x1 exch def
+		% if there's a tree there
+		input y1 get x1 get 35 eq {
+			% draw a tree at x1, y1
+			drawtrees {
+				x1 y1 0.05 0 360 arc fill
+			} if
+			% for each offset to the top right point
+			1 1 maxx x1 sub {
+				/dx exch def
+				0 1 maxy y1 sub {
+					/dy exch def
+					% check to see if this makes a square
+					testsquare
+				} for
+			} for
+		} {
+			% no tree here
+			drawtrees {
+				x1 y1 0.01 0 360 arc stroke
+			} if
+		} ifelse
+	} for
+} for
+grestore
+20 360 moveto
+/Courier 20 selectfont
+count 100 string cvs show
+( squares) show
+showpage
